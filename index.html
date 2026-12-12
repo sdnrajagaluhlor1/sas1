@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Absen QR Siswa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;font-family:"Segoe UI",system-ui,sans-serif;color:#fff;background:radial-gradient(circle at 50% 35%,#04294a,#011323 70%) fixed #011323}
+.layar{display:none;max-width:460px;margin:auto;padding:16px 18px 130px;text-align:center}
+.layar.aktif{display:block}
+h1{font-size:1.35rem;margin:6px 0 20px}h2{font-size:1.05rem;margin:22px 0 4px;text-align:left}
+button,input,select{font:inherit;width:100%;margin-top:10px;padding:12px 16px;border-radius:12px;border:1px solid #1b4566;background:#06263f;color:#fff;color-scheme:dark}
+button{cursor:pointer;border:0;border-radius:30px;background:linear-gradient(90deg,#22d3ee,#14b8a6);font-weight:600}
+button.polos{background:none;font-weight:400}
+#qr{width:216px;margin:34px auto}
+#bingkai{position:relative;border-radius:16px;overflow:hidden;min-height:260px;background:#000}
+#garis{position:absolute;left:5%;right:5%;height:3px;background:#fff;box-shadow:0 0 12px #fff;animation:turun 2s ease-in-out infinite alternate}
+@keyframes turun{from{top:12%}to{top:85%}}
+@media(prefers-reduced-motion:reduce){#garis{animation:none;top:50%}}
+.back{position:absolute;left:8px;top:14px;width:auto;margin:0;background:none;font-size:1.5rem;padding:4px 12px}
+.judul{position:relative}
+#muatan{position:fixed;inset:0;z-index:5;background:#011323ee;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#muatan i{width:74px;height:74px;border-radius:50%;background:conic-gradient(#14b8a600,#14b8a6,#22d3ee);-webkit-mask:radial-gradient(circle,#0000 55%,#000 57%);mask:radial-gradient(circle,#0000 55%,#000 57%);animation:putar 1s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+#hasil{position:fixed;z-index:6;left:12px;right:12px;bottom:16px;max-width:430px;margin:auto;padding:18px;border-radius:16px;text-align:center;background:#0d3a5e;box-shadow:0 6px 24px #0008}
+#hasil b{display:block;font-size:1.35rem}
+#hasil.ok{background:#167a45}#hasil.telat{background:#f2b705;color:#011323}#hasil.gagal{background:#b3261e}
+details{margin-top:18px;text-align:left}summary{cursor:pointer}
+ul{list-style:none;padding:0;text-align:left}
+li{display:flex;align-items:center;gap:12px;background:#06263f;border-radius:12px;padding:12px;margin-top:10px}
+li::before{content:"\1F464";width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#22d3ee,#14b8a6)}
+li span{flex:1}li button{width:auto;margin:0;padding:6px 12px}
+#angka{display:flex;gap:6px;margin:12px 0}#angka div{flex:1;background:#06263f;border-radius:12px;padding:8px}#angka b{display:block;font-size:1.5rem}
+.gulir{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.85rem;background:#06263f}
+th,td{border:1px solid #1b4566;padding:6px;text-align:left}
+#kartu{display:none}
+@media print{body{background:#fff;color:#000;min-height:0}body>*:not(#kartu){display:none!important}
+#kartu{display:flex;flex-wrap:wrap;gap:8px}.k{width:48%;border:1px dashed #567;padding:10px;text-align:center;break-inside:avoid}.k div{display:flex;justify-content:center}}
+input,select,button{min-height:52px}
+#home input{border-radius:30px;text-align:center;margin-top:22px;font-size:1rem}
+#home.aktif,#scan.aktif{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-bottom:24px}
+#home.aktif{justify-content:center}
+#qr{width:min(66vw,280px,36vh);margin:12px auto 32px}
+#qr canvas,#qr img{width:100%!important;height:auto!important}
+#bingkai{flex:1;min-height:320px}
+#kamera{position:absolute;inset:0}
+#kamera video{width:100%!important;height:100%!important;object-fit:cover}
+#sudut{position:absolute;inset:0;margin:auto;width:78%;aspect-ratio:1;max-height:80%;pointer-events:none;--w:#fff 0 0;
+background:linear-gradient(var(--w)) 0 0/44px 4px,linear-gradient(var(--w)) 0 0/4px 44px,linear-gradient(var(--w)) 100% 0/44px 4px,linear-gradient(var(--w)) 100% 0/4px 44px,linear-gradient(var(--w)) 0 100%/44px 4px,linear-gradient(var(--w)) 0 100%/4px 44px,linear-gradient(var(--w)) 100% 100%/44px 4px,linear-gradient(var(--w)) 100% 100%/4px 44px;background-repeat:no-repeat}
+#garis{left:12%;right:12%}
+#scan h2{margin:16px 0 0}
+.back{left:0;top:0;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:14px;background:#ffffff14;border:1px solid #ffffff24}
+.back:active{background:#ffffff30}
+.judul h1{line-height:44px;margin-top:0}
+button{color:#011323}.back{color:#fff}li button{background:#b3261e;color:#fff}
+</style>
+</head>
+<body>
+<section class="layar aktif" id="home">
+  <h1>QR Scan</h1>
+  <div id="qr"></div>
+  <button id="mulai">Mulai scan</button>
+  <button id="keAdmin">Menu admin</button>
+  <input id="manual" placeholder="Ketik NIS / scanner USB, lalu Enter" aria-label="NIS">
+  </section>
+
+<section class="layar" id="scan">
+  <div class="judul"><button class="back" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Scan Kartu</h1></div>
+  <div id="bingkai"><div id="kamera"></div><div id="sudut"></div><div id="garis"></div></div>
+  <h2 style="text-align:center">Scanning...</h2>
+  <button class="back2">Batal</button>
+</section>
+
+<section class="layar" id="admin">
+  <div class="judul"><button class="back" aria-label="Kembali"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1>Menu Admin</h1></div>
+  <input id="pinAdmin" type="password" placeholder="PIN admin" aria-label="PIN admin">
+  <button id="buat">Masuk / muat ulang</button>
+  <details id="atur">
+    <summary>Pengaturan</summary>
+    <input id="url" placeholder="URL Web App (berakhiran /exec)" aria-label="URL Web App">
+    <input id="pin" type="password" placeholder="PIN petugas scan" aria-label="PIN petugas scan">
+    <button id="simpan">Simpan pengaturan</button>
+    <label><input id="ikutAdmin" type="checkbox" style="width:auto;min-height:0"> Sertakan PIN admin (hanya untuk HP pribadi, jangan diunggah)</label>
+    <button id="simpanHtml">Simpan sebagai HTML baru</button>
+  </details>
+  <div id="panel" hidden>
+    <details open>
+      <summary>Data siswa</summary>
+      <input id="nis" placeholder="NIS" aria-label="NIS siswa baru">
+      <input id="nama" placeholder="Nama lengkap" aria-label="Nama lengkap">
+      <input id="kelas" placeholder="Kelas, contoh 5A" aria-label="Kelas">
+      <button id="tambah">Tambah siswa</button>
+      <button id="cetak">Cetak kartu QR</button>
+      <ul id="daftar"></ul>
+    </details>
+    <details id="dasbor">
+      <summary>Dashboard dan rekap</summary>
+      <input id="tanggal" type="date" aria-label="Tanggal">
+      <select id="pilihKelas" aria-label="Kelas"><option value="">Semua kelas</option></select>
+      <button id="muatRekap">Tampilkan / perbarui</button>
+      <div id="isiRekap" hidden>
+        <div id="angka"></div>
+        <h2>Kehadiran tanggal terpilih</h2>
+        <div class="gulir"><table id="harian"></table></div>
+        <h2>Rekap bulan terpilih</h2>
+        <p id="hari"></p>
+        <div class="gulir"><table id="bulanan"></table></div>
+        <button id="unduh">Unduh rekap (CSV)</button>
+      </div>
+    </details>
+  </div>
+</section>
+
+<div id="muatan" hidden><i></i><span>Loading...</span></div>
+<div id="hasil" aria-live="polite" hidden><b></b><span></span></div>
+<div id="kartu"></div>
+<script>const BAWAAN = {"url":"","pin":"","admin":"","v":""};</script>
+<script>
+const ASLI = document.documentElement.outerHTML; // salinan sebelum halaman berubah
+const $ = id => document.getElementById(id);
+let sibuk = false, terakhir = '', waktu = 0, scanner;
+
+try {
+  $('url').value = localStorage.getItem('absenUrl' + BAWAAN.v) || BAWAAN.url;
+  $('pin').value = localStorage.getItem('absenPin' + BAWAAN.v) || BAWAAN.pin;
+} catch (e) { $('url').value = BAWAAN.url; $('pin').value = BAWAAN.pin; }
+if (!$('url').value) $('atur').open = true;
+
+$('simpan').onclick = () => {
+  try {
+    localStorage.setItem('absenUrl' + BAWAAN.v, $('url').value.trim());
+    localStorage.setItem('absenPin' + BAWAAN.v, $('pin').value);
+    tampil('', 'Tersimpan', 'Pengaturan sudah disimpan');
+  } catch (e) { tampil('gagal', 'Tidak tersimpan', 'Browser memblokir penyimpanan'); }
+};
+
+let jeda;
+function tampil(kelas, judul, info) {
+  $('hasil').hidden = false;
+  clearTimeout(jeda);
+  jeda = setTimeout(() => $('hasil').hidden = true, 4000);
+  $('hasil').className = kelas;
+  $('hasil').querySelector('b').textContent = judul;
+  $('hasil').querySelector('span').textContent = info;
+}
+
+// Content-Type text/plain agar tidak terkena blokir CORS
+async function kirim(data) {
+  $('muatan').hidden = false;
+  try { return await kirimServer(data); }
+  finally { $('muatan').hidden = true; }
+}
+
+async function kirimServer(data) {
+  const res = await fetch($('url').value.trim(), {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ pin: $('pin').value, ...data })
+  });
+  return res.json();
+}
+
+async function absen(nis) {
+  nis = nis.trim();
+  if (!nis || sibuk || (nis === terakhir && Date.now() - waktu < 5000)) return;
+  sibuk = true;
+  tampil('', 'Menyimpan…', nis);
+  try {
+    const r = await kirim({ nis });
+    if (!r.ok) tampil('gagal', 'Ditolak', r.pesan);
+    else if (r.ulang) tampil('telat', r.nama, 'Sudah absen hari ini pukul ' + r.jam);
+    else tampil(r.status === 'Hadir' ? 'ok' : 'telat', r.nama, r.kelas + ' | ' + r.status + ' | ' + r.jam);
+    if (r.ok && navigator.vibrate) navigator.vibrate(150);
+    if (r.ok) { terakhir = nis; waktu = Date.now(); }
+  } catch (e) {
+    tampil('gagal', 'Belum tersimpan', 'Periksa internet dan URL, lalu scan ulang');
+  }
+  sibuk = false;
+}
+
+$('mulai').onclick = () => location.hash = 'scan';
+$('keAdmin').onclick = () => location.hash = 'admin';
+document.querySelectorAll('.back,.back2').forEach(t => t.onclick = () => location.hash = '');
+
+// antrean agar kamera tidak dinyalakan dan dimatikan bersamaan
+let antre = Promise.resolve();
+async function aturKamera() {
+  const perlu = location.hash === '#scan';
+  if (perlu && !scanner) {
+    const baru = new Html5Qrcode('kamera');
+    try {
+      await baru.start({ facingMode: 'environment' }, { fps: 10 }, absen);
+      scanner = baru;
+    } catch (e) {
+      tampil('gagal', 'Kamera tidak bisa dibuka', 'Buka lewat https dan izinkan akses kamera');
+    }
+  } else if (!perlu && scanner) {
+    try { await scanner.stop(); scanner.clear(); } catch (e) {}
+    scanner = null;
+  }
+}
+
+function pindah() {
+  const nama = location.hash.slice(1) || 'home';
+  document.querySelectorAll('.layar').forEach(l => l.classList.toggle('aktif', l.id === nama));
+  if (nama !== 'admin') { // kunci lagi menu admin saat keluar
+    $('pinAdmin').value = BAWAAN.admin;
+    $('panel').hidden = true;
+    $('kartu').innerHTML = $('daftar').innerHTML = '';
+    dataRekap = null;
+    $('isiRekap').hidden = true;
+  }
+  antre = antre.then(aturKamera);
+}
+
+$('manual').onkeydown = e => {
+  if (e.key === 'Enter') { absen(e.target.value); e.target.value = ''; }
+};
+
+const kirimAdmin = data => kirim({ ...data, pin: $('pinAdmin').value });
+
+async function muat() {
+  const r = await kirimAdmin({ aksi: 'siswa' });
+  if (!r.ok) { $('panel').hidden = true; $('kartu').innerHTML = ''; throw Error(r.pesan); }
+  $('panel').hidden = false;
+  $('kartu').innerHTML = '';
+  $('daftar').innerHTML = '';
+  r.siswa.forEach(([nis, nama, kelas]) => {
+    const li = document.createElement('li'), info = document.createElement('span'),
+          x = document.createElement('button');
+    info.textContent = nama + ' | ' + kelas + ' | ' + nis;
+    x.textContent = 'Hapus';
+    x.onclick = () => {
+      if (confirm('Hapus ' + nama + '?')) jalankan(async () => {
+        const h = await kirimAdmin({ aksi: 'hapus', nis });
+        if (!h.ok) throw Error(h.pesan);
+        await muat();
+        tampil('', 'Dihapus', nama);
+      });
+    };
+    li.append(info, x);
+    $('daftar').append(li);
+
+    const k = document.createElement('section'), q = document.createElement('div'),
+          t = document.createElement('strong'), i = document.createElement('p');
+    k.className = 'k';
+    t.textContent = nama;
+    i.textContent = kelas + ' | NIS ' + nis;
+    k.append(q, t, i);
+    $('kartu').append(k);
+    new QRCode(q, { text: nis, width: 130, height: 130 });
+  });
+  return r.siswa.length;
+}
+
+async function jalankan(tugas) {
+  try { await tugas(); }
+  catch (e) { tampil('gagal', 'Gagal', e.message); }
+  window.scrollTo(0, 0);
+}
+
+$('buat').onclick = () => jalankan(async () => {
+  const n = await muat();
+  tampil('', 'Menu admin terbuka', n + ' siswa terdaftar');
+});
+
+$('tambah').onclick = () => jalankan(async () => {
+  $('tambah').disabled = true;
+  try {
+    const nama = $('nama').value;
+    const r = await kirimAdmin({ aksi: 'tambah', nis: $('nis').value, nama, kelas: $('kelas').value });
+    if (!r.ok) throw Error(r.pesan);
+    $('nis').value = $('nama').value = '';
+    await muat();
+    tampil('ok', 'Siswa ditambahkan', nama);
+  } finally { $('tambah').disabled = false; }
+});
+
+$('cetak').onclick = () => window.print();
+
+$('tanggal').value = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+let dataRekap, barisCsv = [];
+
+function isiTabel(tabel, baris) {
+  tabel.innerHTML = '';
+  baris.forEach((r, n) => {
+    const tr = tabel.insertRow();
+    r.forEach(v => {
+      const sel = document.createElement(n ? 'td' : 'th');
+      sel.textContent = v;
+      tr.append(sel);
+    });
+  });
+}
+
+function gambar() {
+  if (!dataRekap) return;
+  const { siswa, absen, tgl } = dataRekap, kelas = $('pilihKelas').value;
+  const daftar = siswa.filter(s => !kelas || s[2] === kelas)
+    .sort((a, b) => a[2].localeCompare(b[2]) || a[1].localeCompare(b[1]));
+  const hariAktif = new Set(absen.map(r => r[0])).size;
+  const hitung = { Hadir: 0, Terlambat: 0, 'Belum absen': 0 };
+
+  const harian = [['Nama', 'Kelas', 'Jam', 'Status']];
+  barisCsv = [['NIS', 'Nama', 'Kelas', 'Hadir tepat waktu', 'Terlambat', 'Tidak absen']];
+  daftar.forEach(([nis, nama, kls]) => {
+    const milik = absen.filter(r => r[2] === nis);
+    const hari = milik.find(r => r[0] === tgl);
+    const status = hari ? hari[5] : 'Belum absen';
+    hitung[status] = (hitung[status] || 0) + 1;
+    harian.push([nama, kls, hari ? hari[1] : '-', status]);
+    const telat = milik.filter(r => r[5] === 'Terlambat').length;
+    barisCsv.push([nis, nama, kls, milik.length - telat, telat, hariAktif - milik.length]);
+  });
+
+  $('angka').innerHTML = '';
+  Object.entries(hitung).forEach(([label, n]) => {
+    const d = document.createElement('div'), b = document.createElement('b');
+    b.textContent = n;
+    d.append(b, label);
+    $('angka').append(d);
+  });
+  isiTabel($('harian'), harian);
+  isiTabel($('bulanan'), barisCsv);
+  $('hari').textContent = tgl.slice(0, 7) + ': ' + hariAktif + ' hari dengan data absen';
+  $('isiRekap').hidden = false;
+}
+
+$('muatRekap').onclick = () => jalankan(async () => {
+  const tgl = $('tanggal').value;
+  if (!tgl) throw Error('Pilih tanggal dulu');
+  dataRekap = null;
+  $('isiRekap').hidden = true;
+  const r = await kirimAdmin({ aksi: 'rekap', bulan: tgl.slice(0, 7) });
+  if (!r.ok) throw Error(r.pesan);
+  dataRekap = { ...r, tgl };
+  const dipilih = $('pilihKelas').value;
+  $('pilihKelas').length = 1;
+  [...new Set(r.siswa.map(s => s[2]))].sort().forEach(k => $('pilihKelas').add(new Option(k, k)));
+  if (r.siswa.some(s => s[2] === dipilih)) $('pilihKelas').value = dipilih;
+  gambar();
+  tampil('', 'Rekap dimuat', 'Data tanggal ' + tgl);
+});
+
+$('pilihKelas').onchange = gambar;
+
+$('unduh').onclick = () => {
+  const csv = barisCsv.map(r => r.map(v => {
+    const t = String(v).replace(/^([=+@-])/, "'$1");
+    return '"' + t.replace(/"/g, '""') + '"';
+  }).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv' }));
+  a.download = 'rekap-absen-' + dataRekap.tgl.slice(0, 7) + '.csv';
+  a.click();
+};
+
+new QRCode($('qr'), { text: 'ABSEN-QR', width: 216, height: 216, colorDark: '#ffffff', colorLight: '#021c33' });
+$('simpanHtml').onclick = () => {
+  const url = $('url').value.trim(), pin = $('pin').value;
+  const admin = $('ikutAdmin').checked ? $('pinAdmin').value : '';
+  if (!url || !pin) return tampil('gagal', 'Belum lengkap', 'Isi URL dan PIN petugas dulu');
+  if ($('ikutAdmin').checked && !admin) return tampil('gagal', 'Belum lengkap', 'Isi PIN admin dulu');
+  const data = JSON.stringify({ url, pin, admin, v: String(Date.now()) }).replace(/</g, '\\u003c');
+  const isi = '<!DOCTYPE html>\n' + ASLI.replace(/const BAWAAN = .*?};/, () => 'const BAWAAN = ' + data + ';');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([isi], { type: 'text/html' }));
+  a.download = 'index.html';
+  a.click();
+  tampil('ok', 'File diunduh', 'Unggah index.html yang baru ke hosting');
+};
+
+window.onhashchange = pindah;
+if (!$('url').value) location.hash = 'admin';
+pindah();
+</script>
+</body>
+</html>
